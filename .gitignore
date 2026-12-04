@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.pt
+*.pth
+*.onnx
+
+# Supplied assets and local output can contain assignment imagery.
+/data/
+/AI_sample_CAD/
+/results/
+/reference_results/
+/submission_media/
+/evaluation/reproduced/
+*.zip
+*.pdf

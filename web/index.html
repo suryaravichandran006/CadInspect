@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CADInspect</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <div><h1>CADInspect</h1><p>CAD-Guided Assembly Verification</p></div>
+      <div class="runtime" id="runtime" aria-live="polite"></div>
+    </header>
+    <form id="controls" class="controls">
+      <label>Test case<select id="case"></select></label>
+      <label>Photograph<select id="sample"></select></label>
+      <label>Inspection mode<select id="mode"><option value="0">CAD-only</option><option value="1">Reference-assisted</option></select></label>
+      <button id="run" class="primary">Run inspection</button>
+    </form>
+    <p id="message" role="status"></p>
+    <div id="report" hidden>
+      <section class="metrics" id="metrics" aria-label="Component totals"></section>
+      <section aria-labelledby="image-title" class="inspection">
+        <div class="section-head">
+          <h2 id="image-title">Inspection views</h2>
+          <label class="check"><input type="checkbox" id="overlay" checked> Show annotations</label>
+        </div>
+        <div class="panels">
+          <figure><figcaption>CAD render<span>Expected regions</span></figcaption><img id="cad" alt="CAD assembly"></figure>
+          <figure><figcaption>Real photograph<span>Photo evidence and expected locations</span></figcaption><img id="real" alt="Real assembly"></figure>
+        </div>
+        <p class="legend" id="legend">Dashed markers show expected locations for missing or uncertain parts. Small green markers show locations fitted to photo evidence.</p>
+      </section>
+      <section class="results" aria-label="Inspection findings">
+        <div class="results-list">
+          <h2>Findings</h2>
+          <div id="findings"></div>
+          <div class="section-head table-title">
+            <h2>Components</h2><div class="exports"><a id="csv">CSV</a><a id="json">JSON</a></div>
+          </div>
+          <div class="filters">
+            <input id="search" type="search" placeholder="Search by name or ID" aria-label="Search components">
+            <select id="filter" aria-label="Filter by status"><option value="">All statuses</option></select>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th scope="col">ID</th><th scope="col">Component</th><th scope="col">Status</th></tr></thead><tbody id="body"></tbody></table>
+          </div>
+        </div>
+        <aside class="evidence" aria-label="Selected component evidence">
+          <div class="section-head"><h2>Component evidence</h2><span id="part-status"></span></div>
+          <p id="part-name"></p>
+          <div class="crop-grid" id="crops"></div>
+          <p id="reason"></p><dl id="details"></dl>
+        </aside>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

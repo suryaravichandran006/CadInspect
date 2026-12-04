@@ -1,0 +1,6 @@
+sample,baseline_ms,engine_ms,processing_ms,registration,absent,review,baseline_present,baseline_absent,baseline_review_required,baseline_not_visible,improved_present,improved_absent,improved_review_required,improved_not_visible
+case1_BG_00,67.0,332.9,634.1,structural similarity,[],[],14,0,0,18,14,0,0,18
+case1_BG_00_TestImage,58.9,271.2,568.6,structural similarity,"[10, 24]",[],12,2,0,18,12,2,0,18
+case1_BG_00_TestImage2,58.5,274.0,572.5,structural similarity,[],[],14,0,0,18,14,0,0,18
+case1_BG_00_TestImage3,59.3,276.3,589.6,structural similarity,[],[25],14,0,0,18,13,0,1,18
+case2_BG_00,56.8,320.9,488.3,identity,"[30, 31]",[],6,2,0,24,6,2,0,24

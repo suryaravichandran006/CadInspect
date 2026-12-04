@@ -1,0 +1,6 @@
+sample,cad_keypoints,real_keypoints,ratio_matches,ransac_inliers,fit_accepted,mean_disagreement_px
+case1_BG_00,39,700,0,0,False,
+case1_BG_00_TestImage,39,700,0,0,False,
+case1_BG_00_TestImage2,39,701,0,0,False,
+case1_BG_00_TestImage3,39,700,0,0,False,
+case2_BG_00,35,700,0,0,False,

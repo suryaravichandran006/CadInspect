@@ -1,0 +1,59 @@
+sample,id,part,engine_status,pretrained_cosine
+case1_BG_00,6,Large washer 5,PRESENT,0.45048
+case1_BG_00,7,Large washer 4,PRESENT,0.58676
+case1_BG_00,8,Large washer 3,PRESENT,0.54997
+case1_BG_00,9,Large washer 2,PRESENT,0.67867
+case1_BG_00,10,Large washer 1,PRESENT,0.68052
+case1_BG_00,16,M8 nuts 3,PRESENT,0.69025
+case1_BG_00,22,Hex nut,PRESENT,0.55029
+case1_BG_00,23,Hex nut,PRESENT,0.60061
+case1_BG_00,24,Hex nut,PRESENT,0.6032
+case1_BG_00,25,Hex nut,PRESENT,0.5191
+case1_BG_00,26,Hex nut,PRESENT,0.57646
+case1_BG_00,27,Hex nut,PRESENT,0.72624
+case1_BG_00,32,Hex nut,PRESENT,0.63868
+case1_BG_00_TestImage,6,Large washer 5,PRESENT,0.45048
+case1_BG_00_TestImage,7,Large washer 4,PRESENT,0.58676
+case1_BG_00_TestImage,8,Large washer 3,PRESENT,0.54997
+case1_BG_00_TestImage,9,Large washer 2,PRESENT,0.67867
+case1_BG_00_TestImage,10,Large washer 1,ABSENT,0.43945
+case1_BG_00_TestImage,16,M8 nuts 3,PRESENT,0.69025
+case1_BG_00_TestImage,22,Hex nut,PRESENT,0.55029
+case1_BG_00_TestImage,23,Hex nut,PRESENT,0.60061
+case1_BG_00_TestImage,24,Hex nut,ABSENT,0.40589
+case1_BG_00_TestImage,25,Hex nut,PRESENT,0.5191
+case1_BG_00_TestImage,26,Hex nut,PRESENT,0.57646
+case1_BG_00_TestImage,27,Hex nut,PRESENT,0.72624
+case1_BG_00_TestImage,32,Hex nut,PRESENT,0.63868
+case1_BG_00_TestImage2,6,Large washer 5,PRESENT,0.45048
+case1_BG_00_TestImage2,7,Large washer 4,PRESENT,0.58676
+case1_BG_00_TestImage2,8,Large washer 3,PRESENT,0.54997
+case1_BG_00_TestImage2,9,Large washer 2,PRESENT,0.67867
+case1_BG_00_TestImage2,10,Large washer 1,PRESENT,0.65937
+case1_BG_00_TestImage2,16,M8 nuts 3,PRESENT,0.69025
+case1_BG_00_TestImage2,22,Hex nut,PRESENT,0.55029
+case1_BG_00_TestImage2,23,Hex nut,PRESENT,0.60061
+case1_BG_00_TestImage2,24,Hex nut,PRESENT,0.63259
+case1_BG_00_TestImage2,25,Hex nut,PRESENT,0.5191
+case1_BG_00_TestImage2,26,Hex nut,PRESENT,0.57646
+case1_BG_00_TestImage2,27,Hex nut,PRESENT,0.72624
+case1_BG_00_TestImage2,32,Hex nut,PRESENT,0.63868
+case1_BG_00_TestImage3,6,Large washer 5,PRESENT,0.45048
+case1_BG_00_TestImage3,7,Large washer 4,PRESENT,0.59494
+case1_BG_00_TestImage3,8,Large washer 3,PRESENT,0.54997
+case1_BG_00_TestImage3,9,Large washer 2,PRESENT,0.67867
+case1_BG_00_TestImage3,10,Large washer 1,PRESENT,0.68052
+case1_BG_00_TestImage3,16,M8 nuts 3,PRESENT,0.69025
+case1_BG_00_TestImage3,22,Hex nut,PRESENT,0.55029
+case1_BG_00_TestImage3,23,Hex nut,PRESENT,0.60061
+case1_BG_00_TestImage3,24,Hex nut,PRESENT,0.6032
+case1_BG_00_TestImage3,25,Hex nut,REVIEW_REQUIRED,0.59231
+case1_BG_00_TestImage3,26,Hex nut,PRESENT,0.57646
+case1_BG_00_TestImage3,27,Hex nut,PRESENT,0.72624
+case1_BG_00_TestImage3,32,Hex nut,PRESENT,0.63868
+case2_BG_00,15,Bolts m10 5,PRESENT,0.62453
+case2_BG_00,19,Bolts m10 1,PRESENT,0.55849
+case2_BG_00,28,Bolts m8 4,PRESENT,0.40729
+case2_BG_00,29,Bolts m8 3,PRESENT,0.40787
+case2_BG_00,30,Bolts m8 2,ABSENT,0.42269
+case2_BG_00,31,Bolts m8 1,ABSENT,0.40636

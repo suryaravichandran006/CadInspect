@@ -1,0 +1,62 @@
+{
+  "bolt_present": {
+    "counts": {
+      "PRESENT": 3,
+      "ABSENT": 0,
+      "REVIEW_REQUIRED": 0,
+      "NOT_VISIBLE": 1
+    },
+    "parts": [
+      {
+        "id": 1,
+        "name": "Box",
+        "status": "PRESENT"
+      },
+      {
+        "id": 2,
+        "name": "Plate",
+        "status": "PRESENT"
+      },
+      {
+        "id": 3,
+        "name": "Bolt",
+        "status": "PRESENT"
+      },
+      {
+        "id": 4,
+        "name": "Hidden washer",
+        "status": "NOT_VISIBLE"
+      }
+    ]
+  },
+  "bolt_removed": {
+    "counts": {
+      "PRESENT": 2,
+      "ABSENT": 1,
+      "REVIEW_REQUIRED": 0,
+      "NOT_VISIBLE": 1
+    },
+    "parts": [
+      {
+        "id": 1,
+        "name": "Box",
+        "status": "PRESENT"
+      },
+      {
+        "id": 2,
+        "name": "Plate",
+        "status": "PRESENT"
+      },
+      {
+        "id": 3,
+        "name": "Bolt",
+        "status": "ABSENT"
+      },
+      {
+        "id": 4,
+        "name": "Hidden washer",
+        "status": "NOT_VISIBLE"
+      }
+    ]
+  }
+}

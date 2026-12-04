@@ -1,0 +1,201 @@
+{
+  "python": "3.11.16",
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "opencv": "5.0.0",
+  "clean": [
+    {
+      "sample": "case1_BG_00",
+      "baseline_ms": 67.0,
+      "engine_ms": 332.9,
+      "processing_ms": 634.1,
+      "baseline": {
+        "NOT_VISIBLE": 18,
+        "PRESENT": 14
+      },
+      "improved": {
+        "PRESENT": 14,
+        "ABSENT": 0,
+        "REVIEW_REQUIRED": 0,
+        "NOT_VISIBLE": 18
+      },
+      "registration": "structural similarity",
+      "absent": [],
+      "review": []
+    },
+    {
+      "sample": "case1_BG_00_TestImage",
+      "baseline_ms": 58.9,
+      "engine_ms": 271.2,
+      "processing_ms": 568.6,
+      "baseline": {
+        "NOT_VISIBLE": 18,
+        "PRESENT": 12,
+        "ABSENT": 2
+      },
+      "improved": {
+        "PRESENT": 12,
+        "ABSENT": 2,
+        "REVIEW_REQUIRED": 0,
+        "NOT_VISIBLE": 18
+      },
+      "registration": "structural similarity",
+      "absent": [
+        10,
+        24
+      ],
+      "review": []
+    },
+    {
+      "sample": "case1_BG_00_TestImage2",
+      "baseline_ms": 58.5,
+      "engine_ms": 274.0,
+      "processing_ms": 572.5,
+      "baseline": {
+        "NOT_VISIBLE": 18,
+        "PRESENT": 14
+      },
+      "improved": {
+        "PRESENT": 14,
+        "ABSENT": 0,
+        "REVIEW_REQUIRED": 0,
+        "NOT_VISIBLE": 18
+      },
+      "registration": "structural similarity",
+      "absent": [],
+      "review": []
+    },
+    {
+      "sample": "case1_BG_00_TestImage3",
+      "baseline_ms": 59.3,
+      "engine_ms": 276.3,
+      "processing_ms": 589.6,
+      "baseline": {
+        "NOT_VISIBLE": 18,
+        "PRESENT": 14
+      },
+      "improved": {
+        "PRESENT": 13,
+        "ABSENT": 0,
+        "REVIEW_REQUIRED": 1,
+        "NOT_VISIBLE": 18
+      },
+      "registration": "structural similarity",
+      "absent": [],
+      "review": [
+        25
+      ]
+    },
+    {
+      "sample": "case2_BG_00",
+      "baseline_ms": 56.8,
+      "engine_ms": 320.9,
+      "processing_ms": 488.3,
+      "baseline": {
+        "NOT_VISIBLE": 24,
+        "PRESENT": 6,
+        "ABSENT": 2
+      },
+      "improved": {
+        "PRESENT": 6,
+        "ABSENT": 2,
+        "REVIEW_REQUIRED": 0,
+        "NOT_VISIBLE": 24
+      },
+      "registration": "identity",
+      "absent": [
+        30,
+        31
+      ],
+      "review": []
+    }
+  ],
+  "median_processing_ms": 572.5,
+  "median_engine_ms": 276.3,
+  "median_baseline_engine_ms": 58.9,
+  "clean_visible": 64,
+  "clean_review": 1,
+  "robustness": {
+    "brightness": {
+      "common_visible": 64,
+      "baseline_unchanged": 64,
+      "improved_unchanged": 64,
+      "baseline_new_absent": 0,
+      "improved_new_absent": 0
+    },
+    "contrast": {
+      "common_visible": 64,
+      "baseline_unchanged": 46,
+      "improved_unchanged": 64,
+      "baseline_new_absent": 0,
+      "improved_new_absent": 0
+    },
+    "gamma": {
+      "common_visible": 64,
+      "baseline_unchanged": 64,
+      "improved_unchanged": 64,
+      "baseline_new_absent": 0,
+      "improved_new_absent": 0
+    },
+    "noise": {
+      "common_visible": 64,
+      "baseline_unchanged": 63,
+      "improved_unchanged": 64,
+      "baseline_new_absent": 0,
+      "improved_new_absent": 0
+    },
+    "blur": {
+      "common_visible": 64,
+      "baseline_unchanged": 44,
+      "improved_unchanged": 64,
+      "baseline_new_absent": 0,
+      "improved_new_absent": 0
+    },
+    "rotation": {
+      "common_visible": 64,
+      "baseline_unchanged": 40,
+      "improved_unchanged": 64,
+      "baseline_new_absent": 4,
+      "improved_new_absent": 0
+    },
+    "translation": {
+      "common_visible": 64,
+      "baseline_unchanged": 32,
+      "improved_unchanged": 64,
+      "baseline_new_absent": 3,
+      "improved_new_absent": 0
+    },
+    "scale": {
+      "common_visible": 64,
+      "baseline_unchanged": 5,
+      "improved_unchanged": 64,
+      "baseline_new_absent": 2,
+      "improved_new_absent": 0
+    },
+    "occlusion": {
+      "common_visible": 59,
+      "baseline_unchanged": 55,
+      "improved_unchanged": 55,
+      "baseline_new_absent": 0,
+      "improved_new_absent": 0
+    }
+  },
+  "independent_ground_truth": false,
+  "sift_ransac": {
+    "accepted": 0,
+    "samples": 5
+  },
+  "pretrained": {
+    "encoder": "ImageNet MobileNetV3-Small",
+    "checkpoint_sha256": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f",
+    "device": "cpu",
+    "component_pairs": 58,
+    "forward_ms": 1222.3,
+    "median_present_cosine": 0.601,
+    "median_absent_cosine": 0.415,
+    "descriptive_ranking_agreement_auc": 0.981,
+    "strongest_absent_cosine": 0.439,
+    "weakest_present_cosine": 0.407,
+    "retained": false,
+    "label_basis": "Clean engine outputs; no independent accuracy inference"
+  }
+}
