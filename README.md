@@ -77,3 +77,7 @@ python build_final_submission.py --run submission_media
 ## Limitations
 
 Registration assumes similar viewpoints and visible stable assembly features. It supports bounded translation, rotation and scale. The supplied images were used for development and evaluation, and performance on unseen assemblies has no independent validation. Millimetre measurements require calibration and scale.
+
+## Live inspection
+
+[Set up calibrated video inspection](live/README.md) for local camera processing, object masks, tracked IDs, CAD wireframe registration and sparse point-cloud export. This separate experimental client requires a measured mesh and reference view. Its synthetic benchmarks do not validate physical accuracy or phone performance.
