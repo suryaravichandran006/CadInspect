@@ -1,0 +1,8 @@
+vendor/
+node_modules/
+*.ply
+*.onnx
+*.webm
+*.mp4
+pack.json
+/frames.json

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'"
+  />
+  <title>CADInspect · Live inspection</title>
+  <link rel="stylesheet" href="style.css" />
+  <main>
+    <header>
+      <strong>CADInspect</strong><span>Live inspection</span
+      ><output id="status" role="status">Idle</output>
+    </header>
+    <div class="layout">
+      <section>
+        <div class="viewport">
+          <canvas hidden aria-label="Processed camera view"></canvas>
+          <div id="intro">
+            <h1>Align a physical assembly</h1>
+            <p>
+              Load a calibrated inspection pack. Start the rear camera or choose a recording from
+              the same lens.
+            </p>
+            <a href="README.md">Calibration and setup guide</a>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label><input type="checkbox" id="cad" checked /> CAD</label>
+          <label><input type="checkbox" id="masks" checked /> Masks</label>
+          <label><input type="checkbox" id="cloud" /> Scan points</label>
+        </div>
+        <p id="note" role="alert">Frames stay on this device.</p>
+      </section>
+      <aside>
+        <h2>Source</h2>
+        <label>Inspection pack<input type="file" id="pack" accept=".json" /></label>
+        <label>Segmentation model (optional)<input type="file" id="model" accept=".onnx" /></label>
+        <label>Recording (optional)<input type="file" id="clip" accept="video/*" /></label>
+        <button id="start" disabled>Start camera</button>
+        <button id="stop" disabled>Stop</button>
+        <h2>Measurement</h2>
+        <dl>
+          <dt>Processing</dt>
+          <dd id="runtime">—</dd>
+          <dt>Throughput</dt>
+          <dd id="fps">—</dd>
+          <dt>Worker time</dt>
+          <dd id="latency">—</dd>
+          <dt>Pose inliers</dt>
+          <dd id="support">—</dd>
+          <dt>Reprojection RMS</dt>
+          <dd id="error">—</dd>
+          <dt>Fused points</dt>
+          <dd id="points">—</dd>
+        </dl>
+        <button id="save" disabled>Export PLY</button>
+        <button id="log" disabled>Export frame log</button>
+      </aside>
+    </div>
+    <video muted playsinline hidden></video>
+  </main>
+  <script type="module" src="app.mjs"></script>
+</html>
