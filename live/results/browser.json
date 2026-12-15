@@ -1,0 +1,38 @@
+{
+  "environment": "Desktop Chrome, ARM64 Mac, bundled classic worker, WebM 400x300 at 12 fps",
+  "latency": "createImageBitmap request through synchronous canvas drawing in ms",
+  "runs": [
+    {
+      "backend": "Classifier",
+      "ok": true,
+      "frames": 96,
+      "poses": 87,
+      "lost": 23,
+      "fps": 12.024859815454583,
+      "p50": 16.099999994039536,
+      "p95": 22.099999994039536,
+      "points": 148,
+      "viewport": 1200
+    },
+    {
+      "backend": "WebGL2",
+      "ok": true,
+      "frames": 96,
+      "poses": 87,
+      "lost": 23,
+      "fps": 12.083746724673231,
+      "p50": 15.900000005960464,
+      "p95": 24.900000005960464,
+      "points": 258,
+      "viewport": 390
+    }
+  ],
+  "shaderParity": {
+    "passed": true,
+    "cases": 8,
+    "count": 409600,
+    "max": 7.748603820800781e-7,
+    "mean": 2.2644253209757084e-8,
+    "flips": 0
+  }
+}

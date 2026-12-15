@@ -151,3 +151,50 @@ dd {
     min-height: 200px;
   }
 }
+select {
+  display: block;
+  width: 100%;
+  background: white;
+  padding: 10px;
+  border: 1px solid #bfcac5;
+  border-radius: 5px;
+  color: inherit;
+  font: inherit;
+  margin: 6px 0 16px;
+}
+input[type='range'] {
+  vertical-align: middle;
+  width: 100px;
+}
+.privacy {
+  font-size: 13px;
+  color: #52615c;
+}
+.toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+}
+button:enabled:hover {
+  border-color: #006451;
+}
+:focus-visible {
+  outline: 3px solid #19785e;
+  outline-offset: 3px;
+}
+@media (max-width: 800px) {
+  .toolbar {
+    gap: 4px 12px;
+    padding: 5px 0;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  button {
+    min-height: 44px;
+  }
+  .viewport {
+    min-height: 160px;
+  }
+}

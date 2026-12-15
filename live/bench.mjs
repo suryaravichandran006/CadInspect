@@ -1,4 +1,4 @@
-import { openSync, readSync, readFileSync, closeSync } from 'node:fs'
+import { openSync, readSync, readFileSync, closeSync, writeFileSync } from 'node:fs'
 import { Pipeline } from './pipeline.mjs'
 import assert from 'node:assert/strict'
 const dir = process.argv[2]
@@ -58,6 +58,7 @@ for (const [i, actual] of truth.entries()) {
   }
 }
 closeSync(fd)
+if (process.argv[4]) writeFileSync(process.argv[4], pipeline.mapper.capture.serialize())
 const errors = [...pipeline.mapper.cloud.values()].map(({ p: [x, y, z] }) =>
   Math.min(
     Math.hypot(Math.max(Math.abs(x) - 175, 0), Math.max(Math.abs(y) - 120, 0), z),

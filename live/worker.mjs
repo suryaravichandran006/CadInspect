@@ -1,3 +1,4 @@
+import { gpu } from './gpu.mjs'
 import { rectifier } from './rectify.mjs'
 import { Pipeline } from './pipeline.mjs'
 import { neural } from './neural.mjs'
@@ -10,8 +11,12 @@ self.onmessage = async ({ data }) => {
       canvas = new OffscreenCanvas(...data.pack.size)
       ctx = canvas.getContext('2d', { willReadFrequently: true })
       if (!ctx) throw Error('Canvas unavailable')
-      if (data.weights) network = await neural(data.weights)
+      network = data.gpu ? gpu() : data.weights ? await neural(data.weights) : null
       self.postMessage({ ready: true, anchors: pipeline.mapper.anchors.length })
+      return
+    }
+    if (data.capture) {
+      self.postMessage({ capture: pipeline.mapper.capture.serialize() })
       return
     }
     if (data.export) {

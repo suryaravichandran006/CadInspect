@@ -1,3 +1,4 @@
+import { Keyframes } from './keyframes.mjs'
 import { features, match, refinePatch } from './features.mjs'
 import { backproject, center, localize, triangulate } from './geometry.mjs'
 
@@ -26,21 +27,36 @@ export class Mapper {
       !faces.every((f) => vector(f) && f.every((i) => Number.isInteger(i) && vertices[i]))
     )
       throw Error('Invalid calibration or mesh')
-    const [w, h] = size,
-      gray = decode(pack.gray),
-      z = new Float32Array(decode(pack.depth).buffer)
-    if (gray.length !== w * h || z.length !== w * h) throw Error('Bad reference dimensions')
-    this.anchors = []
-    for (const f of features(gray, w, h)) {
-      const [u, v] = f.uv,
-        i = v * w + u
-      if (z[i] > 0 && [-2, 2, -2 * w, 2 * w].every((j) => Math.abs(z[i + j] - z[i]) < 0.025 * z[i]))
-        this.anchors.push({ ...f, p: backproject(K, T, f.uv, z[i]) })
-    }
-    if (this.anchors.length < 12) throw Error('Too few textured CAD surface points')
+    this.capture = new Keyframes(pack)
+    const [w, h] = size
+    if ((pack.views?.length ?? 0) > 5) throw Error('Too many reference views')
+    this.views = [pack, ...(pack.views ?? [])].map((view) => {
+      const gray = decode(view.gray),
+        z = new Float32Array(decode(view.depth).buffer)
+      if (
+        gray.length !== w * h ||
+        z.length !== w * h ||
+        !vector(view.T.t) ||
+        view.T.R.length !== 3 ||
+        !view.T.R.every((row) => vector(row))
+      )
+        throw Error('Invalid reference view')
+      const anchors = []
+      for (const f of features(gray, w, h)) {
+        const [u, v] = f.uv,
+          i = v * w + u
+        if (
+          z[i] > 0 &&
+          [-2, 2, -2 * w, 2 * w].every((j) => Math.abs(z[i + j] - z[i]) < 0.025 * z[i])
+        )
+          anchors.push({ ...f, p: backproject(K, view.T, f.uv, z[i]) })
+      }
+      if (anchors.length < 12) throw Error('Too few textured CAD surface points')
+      return { anchors, T: view.T }
+    })
+    this.anchors = this.views[0].anchors
     this.pack = pack
-    this.min = [0, 1, 2].map((i) => Math.min(...vertices.map((p) => p[i])))
-    this.max = [0, 1, 2].map((i) => Math.max(...vertices.map((p) => p[i])))
+    ;[this.min, this.max] = this.capture.bounds
     this.voxel = Math.max(0.1, dist(this.min, this.max) / 180)
     this.cloud = new Map()
     this.state = 'Searching'
@@ -59,13 +75,26 @@ export class Mapper {
     } else if (this.cloud.size < 12000) this.cloud.set(key, { p, d, n: 1 })
   }
   step(gray, mask = null) {
-    const { K, T, size } = this.pack
+    const { K, size } = this.pack
     const current = features(gray, ...size)
     const label = (f) => mask[f.uv[1] * size[0] + f.uv[0]]
     let visible = mask ? current.filter(label) : current
-    let pose = localize(K, T, match(this.anchors, visible))
+    const candidates = this.views
+      .map((view) => localize(K, view.T, match(view.anchors, visible)))
+      .filter(Boolean)
+      .sort((a, b) => b.inliers.length - a.inliers.length || a.rms - b.rms)
+    let pose = candidates[0] ?? null
+    const ambiguous = candidates
+      .slice(1)
+      .some(
+        (alt) =>
+          alt.inliers.length > 0.77 * pose.inliers.length &&
+          (dist(center(alt.T), center(pose.T)) > 0.1 * pose.T.t[2] ||
+            dist(alt.T.R.flat(), pose.T.R.flat()) > 0.35),
+      )
+    if (ambiguous) pose = null
     let state = 'Registered'
-    if (!pose && this.last && this.age < 12) {
+    if (!pose && !ambiguous && this.last && this.age < 12) {
       const landmarks = [...this.cloud.values()].filter((m) => m.n >= 2).slice(-200)
       pose = localize(K, this.last, match([...this.previous, ...landmarks], visible))
       state = 'Relative'
@@ -88,7 +117,7 @@ export class Mapper {
       }
     }
     if (!pose) {
-      this.state = 'Lost'
+      this.state = ambiguous ? 'Ambiguous' : 'Lost'
       this.last = this.key = null
       return null
     }
@@ -98,6 +127,7 @@ export class Mapper {
     this.last = pose.T
     // Only fuse independently anchored keyframes. Never backfill with CAD depth.
     if (state === 'Registered') {
+      this.capture.observe(pose, gray, mask)
       if (this.key && dist(center(this.key.T), center(pose.T)) > 0.045 * pose.T.t[2]) {
         for (const { from, uv, d } of match(this.key.features, visible)) {
           const refined = refinePatch(this.key.gray, gray, size[0], from, uv)

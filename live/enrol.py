@@ -21,7 +21,7 @@ def mesh(path):
             if len(ids) != 3 or min(ids) <= 0:
                 raise ValueError('Triangulate OBJ with positive indices first')
             faces.append([x - 1 for x in ids])
-    if not faces or len(faces) > 25000 or np.max(faces) >= len(vertices) or not np.isfinite(vertices).all():
+    if len(vertices) > 75000 or not faces or len(faces) > 25000 or np.max(faces) >= len(vertices) or not np.isfinite(vertices).all():
         raise ValueError('Invalid mesh or >25k triangles')
     return np.array(vertices, float), faces
 
@@ -71,7 +71,7 @@ def train(images):
     return np.rint(255 * fg / (fg + bg + 1e-6)).astype('uint8').flatten().tolist()
 
 
-def build(config, obj, image, training):
+def build(config, obj, image, training, datum_obj=None):
     photo = cv2.imread(image, 0)
     if photo is None:
         raise ValueError('Cannot read reference')
@@ -105,6 +105,9 @@ def build(config, obj, image, training):
     K[:2] *= scale
     photo = cv2.resize(photo, size, interpolation=cv2.INTER_AREA)
     depth = surface_depth(vertices, faces, K, R, t.ravel(), size)
+    if datum_obj:
+        fixture = surface_depth(*mesh(datum_obj), K, R, t.ravel(), size)
+        depth = np.where((fixture > 0) & ((depth == 0) | (fixture < depth)), fixture, depth)
     return dict(version=1, distortion=distortion.tolist(), size=size, K=[v * scale for v in config['K']],
                 T=dict(R=R.tolist(), t=t.ravel().tolist()), rms=rms,
                 vertices=vertices.tolist(), faces=faces,
@@ -118,7 +121,17 @@ if __name__ == '__main__':
     for arg in ('config', 'obj', 'image', 'output'):
         p.add_argument(arg)
     p.add_argument('--train', nargs=2, action='append', metavar=('PHOTO', 'MASK'))
+    p.add_argument('--view', action='append', nargs=2, default=[], metavar=('CONFIG', 'PHOTO'))
+    p.add_argument('--datum-obj', help='Rigid textured fixture registered in the same coordinates')
     args = p.parse_args()
-    data = build(json.loads(Path(args.config).read_text()), args.obj, args.image, args.train)
+    data = build(json.loads(Path(args.config).read_text()), args.obj, args.image, args.train, args.datum_obj)
+    if len(args.view) > 5:
+        p.error('Use at most six views')
+    data['views'] = []
+    for config, photo in args.view:
+        other = build(json.loads(Path(config).read_text()), args.obj, photo, None, args.datum_obj)
+        if any(data[k] != other[k] for k in ('size', 'K', 'distortion')):
+            p.error('All views must use the same lens and resolution')
+        data['views'].append({k: other[k] for k in ('T', 'depth', 'gray')})
     Path(args.output).write_text(json.dumps(data, allow_nan=False))
     print(f"Reference RMS {data['rms']:.3f} px")

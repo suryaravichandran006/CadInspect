@@ -1,0 +1,10 @@
+{
+  "frames": 120,
+  "gt": 334,
+  "outputs": 312,
+  "fp": 3,
+  "fn": 25,
+  "switches": 1,
+  "MOTA": 0.9131736526946108,
+  "globalIdentityF1": 0.8142414860681114
+}

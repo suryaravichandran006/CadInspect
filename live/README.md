@@ -2,7 +2,9 @@
 
 An experimental, object-relative camera tracker for one rigid assembly. Use the
 original dashboard for part verdicts. This client estimates where to draw the mesh,
-tracks independent image regions and reconstructs a sparse cloud. It makes no
+tracks image regions and produces a sparse live cloud. The Mac can reconstruct
+a dense mesh from the exported keyframes. See [validation](VALIDATION.md) for
+the tested conditions and release gaps. This tool makes no
 dimensional pass/fail decisions.
 
 ## Run on Apple Silicon
@@ -22,7 +24,9 @@ python -m http.server 8787 --bind 127.0.0.1 --directory live
 
 Open [the local client](http://127.0.0.1:8787/). Select
 `data/live-check/pack.json` and `data/live-check/replay.webm` in the pack and
-recording fields, leave the optional model empty, then play. Toggle the wireframe,
+recording fields. Choose Fixture CNN · WebGL2 for the bundled trained model or
+Pack only for the histogram baseline. Leave the ONNX override empty and play.
+Toggle the surface, wireframe,
 masks and points. A blank interval should clear the overlay. Export the cloud as
 ASCII PLY in millimetres and the latest 3,600 processed frames as JSON. Starting
 a source clears the previous scan. The generator writes about 115 MB. VP9 and
@@ -30,8 +34,9 @@ MPEG-4 encoding depend on the local OpenCV build. Use a browser-supported codec.
 If the MPEG-4 writer is unavailable, only run the raw benchmark.
 
 For Android Chrome or iOS Safari, serve the static client from a trusted HTTPS
-origin. Deploy only index.html, style.css, README.md, the runtime modules and
-optional vendor files. Keep packs, photos, weights and reports off the web root.
+origin. Deploy only index.html, style.css, README.md, the runtime modules,
+models/kernels.mjs, the bundled ONNX files and optional vendor files. Keep
+private packs, training photos and reports off the web root.
 Require camera permission, module workers, createImageBitmap, transferable
 ImageData and OffscreenCanvas 2D. Select a pack for that precise camera and
 leave Recording empty. The app requests the rear camera and stops on page hide.
@@ -46,8 +51,8 @@ checks aspect ratio but cannot detect every crop or optical change.
    Use inner corner counts and measured square pitch. A low training RMS alone
    cannot establish calibration accuracy. Check independent views too.
 2. Export a triangulated OBJ in millimetres with positive one-based indices,
-   up to 25,000 triangles and 75,000 vertices. The built-in display draws every
-   triangle edge, including hidden edges. Simplify dense models first.
+   up to 25,000 triangles and 75,000 vertices. The shaded surface uses a depth
+   buffer. Wireframe mode exposes hidden edges for debugging. Simplify dense models first.
 3. In the JSON from calibration, populate `pairs` with at least nine well-spread
    stable datums. Each row is [X,Y,Z,u,v] in mesh millimetres and original
    distorted reference pixels from the top left. Use multiple depths where
@@ -69,6 +74,18 @@ pack embeds a grayscale reference and recoverable geometry. Handle it like
 source CAD. The original assignment provides 2D stencils and photos only.
 It cannot supply the required metric geometry or calibration.
 
+For up to five additional views, repeat `--view data/side.json data/side.png`
+with separate correspondences, the same lens and the same mesh coordinate
+frame. Each view needs at least twelve supported reference features. Similar
+support for incompatible poses yields Ambiguous. Sparse texture, rotational
+symmetry and viewpoints far from all enrolled views can defeat localization.
+
+For a textureless object mounted to a rigid, textured fixture, add
+`--datum-obj data/fixture.obj` to rasterize fixture geometry in the same CAD
+coordinates. Only the assembly is rendered. Use Pack only without a training
+mask so the fixture features remain visible. A slipped fixture invalidates
+this assumption. This path needs physical testing.
+
 ## How it works
 
 - Enrolment uses OpenCV PnP with RANSAC and LM refinement after undistortion.
@@ -81,10 +98,16 @@ It cannot supply the required metric geometry or calibration.
   foreground/background chromaticity histograms with smoothing and stores a
   4 KiB 8-bit posterior table. Connected components separate disjoint masks.
   Similar-coloured backgrounds and touching parts can cause false merges.
-- Optional neural masks replace the classifier. Both paths track up to 96
-  retained tracks with velocity prediction, class-gated greedy IoU assignment
-  and 750 ms expiry. Missing tracks do not generate guessed masks. Overlaps,
-  crossings and prolonged loss can switch IDs. No persistent re-identification.
+- The Hungarian algorithm assigns observations using predicted box overlap,
+  displacement, size, class and Hellinger distance between colour histograms.
+  The tracker retains up to 96 tracks. Tracks without usable colour expire
+  after 750 ms. Colour-supported tracks can recover for up to four seconds.
+  Re-identification requires prior observations and rejects ambiguous dormant
+  candidates. Near-identical objects and crossings can still switch IDs.
+- The renderer uses perspective-correct inverse depth, flat shading, visibility
+  clipping to the matched mask and display-only jitter filtering. The filter
+  resets on loss or ID change. Without masks only CAD self-occlusion works.
+  A bad mask can hide visible geometry. There is no physical depth sensor.
 - Grid corners, binary patch descriptors, a distance ratio and unique current
   observations supply 2D–3D correspondences. Seeded six-point RANSAC samples
   use iterative calibrated PnP, a 3 px inlier gate, spatial checks, at least
@@ -93,7 +116,7 @@ It cannot supply the required metric geometry or calibration.
   The algorithm assumes one target and can switch between identical copies.
 - T maps object coordinates to camera coordinates with X right, Y down and Z
   forward. Camera position is -Rᵀt. Each frame attempts absolute registration
-  against the immutable view to correct drift. Relative mode carries 3D
+  against the enrolled views to correct drift. Relative mode carries 3D
   inliers and repeatedly observed map landmarks for up to 12 frames. Loss
   hides the pose, drops the keyframe and requires fresh registration.
   This is bounded object-centric mapping. It lacks room-scale loop closure,
@@ -107,9 +130,52 @@ It cannot supply the required metric geometry or calibration.
   12,000 cells. No mesh vertices are inserted into the scan. Depth is sparse,
   conditioned on CAD localization and unsuitable for independent metrology.
   ICP is deliberately excluded because matching the reconstruction back to
-  its own prior can hide deviations. Dense depth and ICP remain future work.
+  its own prior can hide deviations. Dense depth runs offline.
 
-## Optional neural runtime
+## Dense reconstruction
+
+Only scan one rigid assembly at a time. Keep the target in view and move
+laterally through several angles, returning to the starting view. Export
+keyframes, then run the following from the repository root.
+
+```sh
+python -m pip install -r live/requirements-dense.txt
+python -m live.dense ~/Downloads/keyframes.json data/surface.ply
+```
+
+The export retains the first view and at most 15 subsequent rectified views
+with foreground masks when available. It contains camera pixels. The offline
+optimizer matches SIFT tracks back to the first frame, triangulates multi-view
+landmarks, checks positive depth and reprojection and recognizes spatially
+distributed revisits. Sparse robust bundle adjustment jointly updates landmark
+positions and camera poses, with the first pose fixed and metric CAD priors.
+Only bounded updates that reduce RMS are accepted. This provides first-view
+loop constraints in a small window. There is no room-scale pose graph.
+
+The stereo stage chooses a compatible partner per view. It rectifies the pair,
+runs SGBM in both directions, rejects inconsistent disparities and refines the
+peak with local correlation. Vertices are backprojected into object coordinates,
+clipped to padded object bounds and averaged by voxel. Adjacent supported
+pixels form triangles. Long edges and duplicate index triples are removed.
+Expect holes, non-manifold edges and incomplete coverage, especially on
+low-texture, specular or thin surfaces. A scan is independent of CAD surface
+depth values but depends on CAD pose and extent. Geometry-only capture can
+include background. Export before moving or exchanging the object.
+
+## Neural inference
+
+The bundled 160×160 CNN learns foreground and interior probabilities for
+coloured objects on neutral backgrounds. A multi-source flood recovers edges
+from connected high-confidence cores. This is a single-class instance model.
+Its procedural training distribution does not cover general metal components.
+The WebGL2 path reads per-channel quantized weights from models/kernels.mjs
+and expands them once to floating-point textures. It requires renderable float
+textures. Select Pack only on unsupported browsers.
+
+Both ONNX options and the custom file override require the local runtime below.
+An override takes precedence over the selector. For custom YOLO weights:
+
+
 
 Supply a trusted, licensed YOLOv8-seg ONNX export trained for your actual
 object classes. Export a fixed batch of one, 320×320 RGB, FP32 input/output,
@@ -126,27 +192,12 @@ cp data/ort/node_modules/onnxruntime-web/dist/*.mjs live/vendor/
 cp data/ort/node_modules/onnxruntime-web/dist/*.wasm live/vendor/
 ```
 
-Select the model before starting. The worker attempts WebGPU and falls back
-to single-thread WASM. The backend label indicates the selected provider,
-not measured GPU utilization. The quantized component is the fixture classifier.
-The neural network is not quantized here. Runtime installation, hardware
-acceleration, learned neural weights and model accuracy remain unverified.
+For ONNX, WebGPU is attempted first with single-thread WASM fallback.
+The provider label is a configuration indication. Browser ONNX execution
+is unverified. Python ONNX Runtime and the direct WebGL2 implementation
+were tested separately. See [reproduction steps and evidence](VALIDATION.md).
 
-## Reproduction and evidence
-
-```sh
-CAD_DATA=/absolute/path/to/AI_sample_CAD python -m unittest -v test_inspect live.tests.test_enrol
-node --test live/tests/*.test.mjs
-# Optional browser integration, with the local server running
-npm install --prefix data/browser playwright
-data/browser/node_modules/.bin/playwright install chromium
-NODE_PATH="$PWD/data/browser/node_modules" node live/tests/browser.cjs data/live-check
-```
-
-The original 16 tests and three new Python tests passed along with ten Node
-tests. The worker test substitutes an in-memory canvas. Browser startup and
-loopback binding were denied in the managed session. The browser test is
-provided but unexecuted end to end. No physical phone or assembly was tested.
+## Baseline results preserved from the first live release
 
 Measurements below are from one ARM64 Mac run using Node 24.18 and OpenCV
 5.0. The 96 generated 400×300 frames show one textured stepped target at

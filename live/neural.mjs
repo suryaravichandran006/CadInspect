@@ -1,3 +1,4 @@
+import { interiors } from './interiors.mjs'
 import { iou } from './instances.mjs'
 
 // Static raw YOLOv8-seg export: BCN box/class/coefficients and NCHW prototypes.
@@ -71,7 +72,9 @@ export function decode(outputs, w, h, size) {
 }
 
 export async function neural(bytes) {
-  const ort = await import('./vendor/ort.webgpu.min.mjs')
+  const ort = await import('./vendor/ort.webgpu.min.mjs').catch(() => {
+    throw Error('Install the local ONNX runtime from the setup guide or select Pack only.')
+  })
   ort.env.wasm.wasmPaths = new URL('./vendor/', import.meta.url).href
   ort.env.wasm.numThreads = 1
   let session,
@@ -86,7 +89,8 @@ export async function neural(bytes) {
     }
   }
   session ??= await open('wasm')
-  const size = 320,
+  const fixture = session.inputNames[0] === 'rgb' && session.outputNames[0] === 'masks'
+  const size = fixture ? 160 : 320,
     area = size * size,
     data = new Float32Array(area * 3)
   const canvas = new OffscreenCanvas(size, size),
@@ -100,7 +104,8 @@ export async function neural(bytes) {
         s = Math.min(size / w, size / h)
       ctx.fillStyle = '#727272'
       ctx.fillRect(0, 0, size, size)
-      ctx.drawImage(source, (size - w * s) / 2, (size - h * s) / 2, w * s, h * s)
+      if (fixture) ctx.drawImage(source, 0, 0, size, size)
+      else ctx.drawImage(source, (size - w * s) / 2, (size - h * s) / 2, w * s, h * s)
       const pixels = ctx.getImageData(0, 0, size, size).data
       for (let i = 0; i < area; i++)
         for (let k = 0; k < 3; k++) data[k * area + i] = pixels[4 * i + k] / 255
@@ -118,6 +123,7 @@ export async function neural(bytes) {
         backend = 'wasm'
         output = await infer()
       }
+      if (fixture) return interiors(output.masks.data, w, h, size)
       return decode(Object.values(output), w, h, size)
     },
   }

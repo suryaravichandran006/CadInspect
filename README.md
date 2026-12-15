@@ -80,4 +80,8 @@ Registration assumes similar viewpoints and visible stable assembly features. It
 
 ## Live inspection
 
-[Set up calibrated video inspection](live/README.md) for local camera processing, object masks, tracked IDs, CAD wireframe registration and sparse point-cloud export. This separate experimental client requires a measured mesh and reference view. Its synthetic benchmarks do not validate physical accuracy or phone performance.
+[Run the camera client](live/README.md) or [reproduce its benchmarks](live/VALIDATION.md).
+The live client supports a bundled fixture CNN, persistent image tracks, calibrated
+multi-view CAD registration, shaded overlays and keyframe export. The Mac tool
+builds a dense mesh offline. The measured results cover generated sequences and
+desktop replay. Physical inspection accuracy and mobile performance remain open.

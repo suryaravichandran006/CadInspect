@@ -1,0 +1,20 @@
+{
+  "tracks": 180,
+  "revisits": [
+    4,
+    6
+  ],
+  "adjusted": true,
+  "beforePx": 0.20403520346900403,
+  "candidatePx": 0.1298860728702803,
+  "stride": 1,
+  "stereoPairs": 5,
+  "vertices": 64603,
+  "triangles": 119541,
+  "voxelMm": 1.7753325197144212,
+  "visibleSurfaceWithin5mm": 0.885095238095238,
+  "vertexErrorMmP50P95": [
+    3.855056196365981,
+    12.348902160668011
+  ]
+}

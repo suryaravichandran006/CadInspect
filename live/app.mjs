@@ -1,9 +1,11 @@
+import { Surface } from './render.mjs'
+let surface
 import { project } from './geometry.mjs'
 const $ = (id) => document.getElementById(id)
 const video = document.querySelector('video'),
   canvas = document.querySelector('canvas')
 const ctx = canvas.getContext('2d')
-const inputs = [$('pack'), $('model'), $('clip')]
+const inputs = [$('pack'), $('model'), $('clip'), $('segment')]
 let worker,
   pack,
   url,
@@ -26,8 +28,12 @@ function draw(result) {
         for (let j = 0; j < 3; j++)
           image.data[4 * i + j] = 0.58 * image.data[4 * i + j] + 0.42 * color[j]
     }
+  const target = instances.find((o) => o.id === result.targetId)
+  if ($('cad').checked && !$('wire').checked)
+    surface.render(image.data, T, target, Number($('opacity').value) / 100)
+  else surface.reset()
   ctx.putImageData(image, 0, 0)
-  if (T && $('cad').checked) {
+  if (T && $('cad').checked && $('wire').checked) {
     const points = pack.vertices.map((p) => project(pack.K, T, p))
     ctx.strokeStyle = '#57ffcf'
     ctx.lineWidth = 1.1
@@ -134,31 +140,53 @@ async function start() {
   last = 0
   canvas.hidden = true
   $('intro').hidden = false
-  for (const name of ['runtime', 'fps', 'latency', 'support', 'error', 'points'])
+  for (const name of [
+    'runtime',
+    'fps',
+    'latency',
+    'support',
+    'error',
+    'points',
+    'frameTime',
+    'keyframes',
+  ])
     $(name).textContent = '—'
   inputs.forEach((el) => (el.disabled = true))
-  $('start').disabled = $('save').disabled = $('log').disabled = true
+  $('capture').disabled = $('start').disabled = $('save').disabled = $('log').disabled = true
   $('stop').disabled = false
   $('status').textContent = 'Loading'
   $('note').textContent = 'Reading local assets…'
   try {
-    const [file, model] = inputs.map((el) => el.files[0])
+    if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap)
+      throw Error('Use a browser with module workers, OffscreenCanvas and ImageBitmap support.')
+    if (!$('clip').files.length && !navigator.mediaDevices?.getUserMedia)
+      throw Error('Camera access requires HTTPS or localhost. You can also load a recording.')
+    const [file, model] = inputs.slice(0, 2).map((el) => el.files[0])
     if (file.size > 16000000 || model?.size > 100000000)
       throw Error('Pack or model exceeds size limit')
     const config = JSON.parse(await file.text())
-    const weights = await model?.arrayBuffer()
+    let weights = await model?.arrayBuffer()
+    const selected = $('segment').value
+    if (!weights && selected && selected !== 'gpu') {
+      const res = await fetch('./models/' + selected + '.onnx')
+      if (!res.ok) throw Error('Missing bundled model. Check the models directory.')
+      weights = await res.arrayBuffer()
+    }
     if (id !== run) return
     pack = config
     worker = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' })
     worker.onerror = (e) => {
-      if (id === run) stop(e.message)
+      if (id === run)
+        stop(e.message || 'Worker could not start. Check browser support and script permissions.')
     }
     worker.onmessage = ({ data }) => {
+      if (data.capture) return download('keyframes.json', data.capture)
       if (data.ply) return download('scan.ply', data.ply)
       if (id !== run) return
       if (data.error) return stop(data.error)
       if (data.ready) {
         ;[canvas.width, canvas.height] = pack.size
+        surface = new Surface(pack)
         $('note').textContent = data.anchors + ' reference features. Opening source…'
         capture(id).catch((e) => {
           if (id === run) stop(e.message)
@@ -183,11 +211,14 @@ async function start() {
       history.push(row)
       if (history.length > 3600) history.shift()
       $('status').textContent = data.state
-      $('note').textContent = !data.T
-        ? 'Pose lost. Return to the reference view and hold steady.'
-        : data.state === 'Relative'
-          ? 'Relative tracking. Fusion paused.'
-          : 'Move sideways slowly to collect depth.'
+      $('note').textContent =
+        data.state === 'Ambiguous'
+          ? 'Multiple poses fit. Show an asymmetric feature.'
+          : !data.T
+            ? 'Pose lost. Return to the reference view and hold steady.'
+            : data.state === 'Relative'
+              ? 'Relative tracking. Fusion paused.'
+              : 'Move sideways slowly to collect depth.'
       $('runtime').textContent = data.backend
       const prev = history.at(-31) ?? history[0]
       if (last)
@@ -197,12 +228,18 @@ async function start() {
       $('latency').textContent = data.ms.toFixed(1) + ' ms'
       $('support').textContent = data.inliers
       $('error').textContent = data.T ? data.rms.toFixed(2) + ' px' : '—'
+      $('frameTime').textContent = row.frameMs.toFixed(1) + ' ms'
+      $('keyframes').textContent = data.keyframes + ' / 16'
+      $('capture').disabled = data.keyframes < 2
       $('points').textContent = data.count
       $('save').disabled = !data.count
       $('log').disabled = false
       schedule(id)
     }
-    worker.postMessage({ pack, weights }, weights ? [weights] : [])
+    worker.postMessage(
+      { pack, weights, gpu: selected === 'gpu' && !weights },
+      weights ? [weights] : [],
+    )
   } catch (e) {
     if (id === run) stop(e.message)
   }
@@ -212,6 +249,7 @@ $('clip').onchange = () =>
   ($('start').textContent = $('clip').files.length ? 'Play recording' : 'Start camera')
 $('start').onclick = start
 $('stop').onclick = () => stop()
+$('capture').onclick = () => worker.postMessage({ capture: true })
 $('save').onclick = () => worker.postMessage({ export: true })
 $('log').onclick = () => download('frames.json', JSON.stringify(history))
 video.onended = () => {

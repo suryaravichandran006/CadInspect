@@ -1,0 +1,48 @@
+{
+  "source": "compressed.bin",
+  "node": "v24.18.0",
+  "arch": "arm64",
+  "conditions": {
+    "visible": {
+      "frames": 81,
+      "poses": 81
+    },
+    "occluded": {
+      "frames": 4,
+      "poses": 0
+    },
+    "blur": {
+      "frames": 5,
+      "poses": 0
+    },
+    "partial": {
+      "frames": 6,
+      "poses": 6
+    }
+  },
+  "firstRecovery": 27,
+  "workerCoreMs": {
+    "n": 96,
+    "p50": 3.3457500000000095,
+    "p95": 6.758792000000028
+  },
+  "computeFps": 263.1707914041611,
+  "peakProcessMiB": 127.875,
+  "rotationDeg": {
+    "n": 87,
+    "p50": 0.14954220646631583,
+    "p95": 0.4092936785419742
+  },
+  "translationMm": {
+    "n": 87,
+    "p50": 0.21124069908354903,
+    "p95": 0.5481388980239076
+  },
+  "pointSurfaceMm": {
+    "n": 115,
+    "p50": 2.975002507384005,
+    "p95": 8.856996035326762
+  },
+  "meanForegroundIoU": 0.9050612124402272,
+  "switches": 0
+}

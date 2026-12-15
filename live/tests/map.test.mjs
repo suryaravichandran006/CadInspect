@@ -38,3 +38,41 @@ test('withhold pose when two instance masks split the support evenly', () => {
   const labels = Uint8Array.from({ length: 320 * 240 }, (_, i) => (i % 320 < 160 ? 1 : 2))
   assert.equal(mapper.step(frame(0), labels), null)
 })
+
+test('an alternative enrolled view initializes after reference mismatch', () => {
+  const view = { gray: pack.gray, depth: pack.depth, T: pack.T }
+  const mapper = new Mapper({
+    ...pack,
+    gray: Buffer.from(frame(0).map((x) => 255 - x)).toString('base64'),
+    views: [view],
+  })
+  assert.ok(mapper.step(frame(0)))
+  assert.ok(mapper.step(frame(48)))
+  const capture = JSON.parse(mapper.capture.serialize())
+  assert.equal(capture.frames.length, 2)
+  assert.equal(Buffer.from(capture.frames[0].gray, 'base64').length, 320 * 240)
+})
+test('conflicting symmetric reference poses abstain', () => {
+  const view = { gray: pack.gray, depth: pack.depth, T: { ...pack.T, t: [120, 0, 500] } }
+  const mapper = new Mapper({ ...pack, views: [view] })
+  assert.equal(mapper.step(frame(0)), null)
+  assert.equal(mapper.state, 'Ambiguous')
+})
+
+test('reject indistinguishable axial rotations even at identical camera centres', () => {
+  const view = {
+    gray: pack.gray,
+    depth: pack.depth,
+    T: {
+      ...pack.T,
+      R: [
+        [-1, 0, 0],
+        [0, -1, 0],
+        [0, 0, 1],
+      ],
+    },
+  }
+  const mapper = new Mapper({ ...pack, views: [view] })
+  assert.equal(mapper.step(frame(0)), null)
+  assert.equal(mapper.state, 'Ambiguous')
+})

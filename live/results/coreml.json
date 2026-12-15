@@ -1,0 +1,41 @@
+[
+  {
+    "model": "fixture-w8.onnx",
+    "bytes": 3381,
+    "sha256": "4505387576fd6386a4556193c629ab2ae6702fb895e6db74faa670a93713c282",
+    "requested": "CoreMLExecutionProvider",
+    "observed": [
+      "CPUExecutionProvider",
+      "CoreMLExecutionProvider"
+    ],
+    "runtime": "1.29.0",
+    "latencyMsP50P95": [
+      1.2068750002072193,
+      1.9019663515791763
+    ],
+    "images": 100,
+    "instances": 295,
+    "predictions": 315,
+    "AP50": 0.8047933609112102,
+    "AP": 0.6744184429446473
+  },
+  {
+    "model": "fixture.onnx",
+    "bytes": 9533,
+    "sha256": "866bed2d2dfd9eb06f4ab553e3b6eb328ed2017e1e8dbe1618515fb2015eece5",
+    "requested": "CoreMLExecutionProvider",
+    "observed": [
+      "CoreMLExecutionProvider"
+    ],
+    "runtime": "1.29.0",
+    "latencyMsP50P95": [
+      0.2550624994910322,
+      0.3647976001957429
+    ],
+    "images": 100,
+    "instances": 295,
+    "predictions": 316,
+    "AP50": 0.7876109659578111,
+    "AP": 0.6653350332709796
+  }
+]

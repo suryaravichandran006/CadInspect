@@ -6,3 +6,6 @@ node_modules/
 *.mp4
 pack.json
 /frames.json
+/keyframes.json
+!/models/fixture.onnx
+!/models/fixture-w8.onnx

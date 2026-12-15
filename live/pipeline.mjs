@@ -24,7 +24,7 @@ export class Pipeline {
     } = mapper.pack
     if (rgba.length !== w * h * 4) throw Error('Frame size changed')
     const instances = detections ?? (lut ? classify(rgba, w, h, lut) : [])
-    this.tracker.update(instances, time)
+    this.tracker.update(instances, time, rgba)
     const gated = !!(lut || detections)
     mask.fill(0)
     for (let k = instances.length - 1; k >= 0; k--)
@@ -46,6 +46,7 @@ export class Pipeline {
       inliers: pose?.inliers.length ?? 0,
       state: mapper.state,
       count: mapper.cloud.size,
+      keyframes: mapper.capture.frames.length,
       cloud,
     }
   }

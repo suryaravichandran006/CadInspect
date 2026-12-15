@@ -41,3 +41,50 @@ test('prototype logits, class-aware suppression and invalid shape', () => {
   )
   assert.throws(() => decode([m], 32, 32, 32))
 })
+
+import { assign } from '../instances.mjs'
+test('global assignment resolves conflicting local preferences', () => {
+  assert.deepEqual(
+    assign([
+      [0.1, 0.2],
+      [0.11, 0.9],
+    ]),
+    [1, 0],
+  )
+  assert.deepEqual(assign([[Infinity], [0.2]]), [-1, 0])
+})
+test('re-identification after crossing and a two second gap, then expiry', () => {
+  const tr = new Tracker()
+  function scene(time, positions) {
+    const rgba = new Uint8Array(80 * 8 * 4)
+    const obs = positions.map(([x, c]) => {
+      const pixels = Int32Array.from({ length: 64 }, (_, j) => x + (j % 8) + 80 * (j >> 3))
+      for (const i of pixels) rgba[i * 4 + c] = 180
+      return { pixels, box: [x, 0, x + 8, 8], cls: 0 }
+    })
+    return tr.update(obs, time, rgba).map((x) => x.id)
+  }
+  assert.deepEqual(
+    scene(0, [
+      [8, 0],
+      [30, 1],
+    ]),
+    [1, 2],
+  )
+  assert.deepEqual(
+    scene(50, [
+      [11, 0],
+      [27, 1],
+    ]),
+    [1, 2],
+  )
+  scene(100, [])
+  assert.deepEqual(
+    scene(2100, [
+      [8, 1],
+      [32, 0],
+    ]),
+    [2, 1],
+  )
+  assert.deepEqual(scene(6200, [[8, 1]]), [3])
+})
