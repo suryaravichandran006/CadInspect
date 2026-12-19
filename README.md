@@ -1,6 +1,53 @@
 # CADInspect
 
+**CAD-guided visual inspection, component verification and experimental live geometric reconstruction.**
+
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white) ![OpenCV](https://img.shields.io/badge/OpenCV-Computer_vision-5C3EE8?logo=opencv) ![Status](https://img.shields.io/badge/Status-Prototype-blue)
+
+[Method](#method) · [Install](#install) · [Assignment results](#assignment-results) · [Live inspection](#live-inspection)
+
 A CPU-based inspection tool for the VizExperts AI Developer Intern assignment. It compares a CAD render and component masks with a photograph, reports each expected component's inspection status, and marks the expected locations of missing parts. [ARCHITECTURE.md](ARCHITECTURE.md) covers the proposed position, orientation and dimension verification system.
+
+## Capabilities
+
+| Capability | Implementation |
+| --- | --- |
+| Component verification | CAD mask decoding, edge registration, local shape and appearance checks |
+| Inspection decisions | Present, absent, review required or not visible |
+| Evidence | Annotated PNG, JSON and CSV outputs |
+| Live inspection | Fixture CNN, persistent tracks, multi-view registration and overlays |
+| Reconstruction | Offline dense mesh generation from selected keyframes |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    CAD["CAD render and component masks"] --> IDs["Decode expected component IDs"]
+    Photo["Assembly photograph"] --> Align["Stable-feature registration"]
+    IDs --> Align
+    Align --> ROI["Expected component regions"]
+    ROI --> Check["Shape, edge, contrast and texture checks"]
+    Check --> Decision["Per-component inspection status"]
+    Decision --> Report["JSON / CSV / annotated PNG"]
+    Camera["Live camera client"] --> Track["CNN and persistent tracking"]
+    Track --> Pose["Multi-view registration"]
+    Pose --> Mesh["Keyframe export / offline mesh"]
+```
+
+The dimensional conformity architecture in [ARCHITECTURE.md](ARCHITECTURE.md) is a proposal, not a validated industrial metrology implementation.
+
+## Live engineering evidence
+
+| Previously reported metric | Result |
+| --- | ---: |
+| FP32 fixture model AP50 | 78.76% |
+| W8 fixture model size | 3,381 bytes |
+| Generated tracking MOTA | 91.32% |
+| Generated tracking identity F1 | 81.42% |
+| Accepted generated-sequence poses | 87/96 |
+| Dense mesh median surface error | 3.86 mm |
+
+These results come from generated sequences and desktop replay, not independently filmed physical assemblies. The dense mesh is unsuitable for dimensional acceptance. See [full validation](live/VALIDATION.md) for hardware, methodology and reproduction commands.
 
 ## Method
 
@@ -85,3 +132,7 @@ The live client supports a bundled fixture CNN, persistent image tracks, calibra
 multi-view CAD registration, shaded overlays and keyframe export. The Mac tool
 builds a dense mesh offline. The measured results cover generated sequences and
 desktop replay. Physical inspection accuracy and mobile performance remain open.
+
+---
+
+[Portfolio](https://suryaravichandran006.github.io/Portfolio/)
